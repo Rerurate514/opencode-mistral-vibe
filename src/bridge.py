@@ -276,6 +276,19 @@ async def main():
         if value.reasoning:
             emit({"type": "reasoning", "text": value.reasoning})
 
+    from uuid import uuid4
+    from vibe.core.telemetry.build_metadata import build_request_metadata
+
+    metadata = {
+        key: str(value)
+        for key, value in build_request_metadata(
+            launch_context=None,
+            session_id=str(uuid4()),
+            call_type="main_call",
+        )
+        .model_dump(exclude_none=True)
+        .items()
+    }
     result = await execute_mistral_completion(
         TypeAdapter(list[RustMessage]).validate_python(request["messages"]),
         TypeAdapter(list[RustToolDefinition]).validate_python(request["tools"]),
@@ -287,6 +300,7 @@ async def main():
             follow_redirects=follow_redirects,
         ),
         route,
+        metadata=metadata,
         on_delta=delta,
     )
     emit({"type": "result", **result.model_dump(mode="json", by_alias=True)})

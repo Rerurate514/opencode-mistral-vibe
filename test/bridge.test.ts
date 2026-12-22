@@ -173,6 +173,13 @@ temperature = 0.25
         ],
       })
       expect(first.finishReason.unified).toBe("tool-calls")
+      expect(requests[0].metadata).toMatchObject({
+        version: expect.stringMatching(/^3\.1\./),
+        call_type: "main_call",
+        call_source: "vibe_code",
+        host_kind: "local",
+        session_id: expect.any(String),
+      })
       expect(first.content).toContainEqual({
         type: "text",
         text: "Ich lese 🌍",
